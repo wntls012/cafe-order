@@ -14,7 +14,7 @@ interface MenuItem {
 
 const cart: MenuItem[] = [
   { id: 1, name: "아메리카노", price: 4000, category: "커피", desc: "깊고 고소한 기본 커피" },
-  { id: 6, name: "소금빵", price: 3500, category: "디저트", desc: "바삭하고 달달한 소금빵" },
+  { id: 6, name: "소금빵", price: 3500, category: "디저트" },
 ];
 
 // 장바구니 합계 — 메뉴 배열을 받아 숫자를 돌려줍니다
