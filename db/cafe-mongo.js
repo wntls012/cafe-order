@@ -4,7 +4,7 @@
 // DAY 34~42의 Firestore 주문처럼 주문 하나를 문서 하나로 —
 // 담은 메뉴는 문서 안의 배열(items)에 담습니다.
 
-//use oz_cafe
+use oz_cafe
 
 // ① 넣기(여럿) — 메뉴 일곱 (db/cafe.sql의 menus와 같은 값, _id는 메뉴 번호)
 db.menus.insertMany([
