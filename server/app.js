@@ -15,7 +15,7 @@ app.disable('x-powered-by');
 app.use(logger);
 
 // ② CORS — 카페 앱 개발 서버(npm run dev)의 JavaScript만 응답을 읽게
-app.use(cors({ origin: 'http://localhost:8080' }));
+app.use(cors({ origin: 'http://localhost:5173' }));
 
 // ③ JSON 본문을 읽어 req.body에 — 10kb보다 크면 413
 app.use(express.json({ limit: '10kb' }));
