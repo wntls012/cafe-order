@@ -50,7 +50,7 @@ router.post('/', async (req, res) => {
   const total = picked.reduce((sum, menu) => sum + menu.price, 0);
   // 주문 한 줄 → 담긴 메뉴마다 한 줄 (번호는 가장 큰 번호 + 1 — 표가 비면 null)
   const maxId: number | null = await Order.max('id');
-  const order = await Order.create ({
+  const order = await Order.create({
     id: (maxId ?? 0) + 1,
     total: total,
     created_at: new Date(),
