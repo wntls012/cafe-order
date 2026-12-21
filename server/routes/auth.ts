@@ -35,7 +35,7 @@ router.post('/signup', async (req, res) => {
     const hash = await bcrypt.hash(password, 10); // 10 — 작업 계수
     const maxId: number | null = await User.max('id');
     const user = await User.create({
-      id: (maxId ?? 0) + 1,
+      id: (Number(maxId) || 0) + 1,
       email: email,
       name: name,
       password_hash: hash, // 비밀번호 대신 해시를 저장
@@ -51,7 +51,10 @@ router.post('/signup', async (req, res) => {
         error: { message: '이미 있는 email입니다' },
       });
     }
-    throw error;
+    console.error('[POST /auth/signup Error]:', error);
+    return res.status(500).json({
+      error: { message: '서버에서 오류가 났습니다' },
+    });
   }
 });
 
@@ -63,22 +66,29 @@ router.post('/login', async (req, res) => {
       error: { message: 'email과 password가 필요합니다' },
     });
   }
-  const user = await User.findOne({ where: { email: email } });
-  // 저장된 해시와 비교 — 없는 사람이면 false
-  let ok = false;
-  if (user) {
-    ok = await bcrypt.compare(password, user.password_hash);
-  }
-  if (!user || !ok) {
-    // email과 비밀번호 가운데 어느 쪽이 틀렸는지 알려 주지 않음
-    return res.status(401).json({
-      error: { message: '이메일 또는 비밀번호가 맞지 않습니다' },
+  try {
+    const user = await User.findOne({ where: { email: email } });
+    // 저장된 해시와 비교 — 없는 사람이면 false
+    let ok = false;
+    if (user) {
+      ok = await bcrypt.compare(password, user.password_hash);
+    }
+    if (!user || !ok) {
+      // email과 비밀번호 가운데 어느 쪽이 틀렸는지 알려 주지 않음
+      return res.status(401).json({
+        error: { message: '이메일 또는 비밀번호가 맞지 않습니다' },
+      });
+    }
+    // 토큰에 담을 것은 사람 번호만 — JWT_SECRET으로 서명, 1시간 뒤 만료
+    const payload: AuthUser = { id: user.id };
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
+    res.json({ data: { token: token } });
+  } catch (error) {
+    console.error('[POST /auth/login Error]:', error);
+    return res.status(500).json({
+      error: { message: '서버에서 오류가 났습니다' },
     });
   }
-  // 토큰에 담을 것은 사람 번호만 — JWT_SECRET으로 서명, 1시간 뒤 만료
-  const payload: AuthUser = { id: user.id };
-  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
-  res.json({ data: { token: token } });
 });
 
 // ③ 내 정보 — GET /auth/me (requireAuth가 req.user를 채움)
